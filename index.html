@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Good Life OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. DESIGN TOKENS: change a colour here and it changes everywhere ===== */
+:root{--paper:#F2EBDD;--card:#F7F2E7;--oxblood:#743D3D;--olive:#788064;--olive-d:#5C6449;--ochre:#D5A85D;--clay:#B9785D;--ink:#352D29;--mute:#7A6D63;--line:#CDBFA6}
+*{box-sizing:border-box;margin:0}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);line-height:1.5;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .21 0 0 0 0 .18 0 0 0 0 .16 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif}
+.hand{font-family:'Caveat',cursive;color:var(--oxblood)}
+/* ===== 2. MASTHEAD + LAYOUT ===== */
+.mast,main{max-width:1320px;margin:0 auto;padding-left:56px;padding-right:56px}
+.mast{padding-top:26px}
+.mast-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:3px double var(--ink);padding-bottom:12px}
+.brand b{font-family:'Fraunces',serif;font-size:46px;font-weight:700;font-style:italic;letter-spacing:-.02em;line-height:1;color:var(--oxblood)}
+.brand i{font-style:normal;font-family:'Caveat',cursive;font-size:22px;color:var(--clay);margin-left:14px}
+.side-foot{font-family:'Caveat',cursive;font-size:22px;color:var(--oxblood);min-width:170px;text-align:right}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-radius:2px;padding:6px 15px;font-family:'Fraunces',serif;font-size:18px;font-style:italic}
+nav button:hover{color:var(--oxblood)}
+nav button.on{background:var(--oxblood);color:var(--paper);font-style:normal}
+main{padding-top:34px;padding-bottom:70px}
+h1{font-size:54px;font-weight:700;letter-spacing:-.025em;line-height:1.02;margin-bottom:8px}
+h2{font-size:26px;font-weight:600;margin-bottom:14px}
+.sub{font-family:'Fraunces',serif;font-style:italic;color:var(--mute);font-size:19px;margin-bottom:26px;max-width:62ch}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--ink);border-radius:2px;padding:20px;box-shadow:5px 5px 0 var(--line)}
+.wide{margin-bottom:18px}
+.muted{color:var(--mute);font-size:14px}
+.done{text-decoration:line-through;opacity:.55}
+.goal,.trip{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+/* ===== 3. SMALL PARTS ===== */
+.bar{height:10px;border:1px solid var(--ink);background:var(--paper)}
+.bar>div{height:100%;background:var(--olive);transition:width .35s}
+.bar.big{height:16px}.bar.big>div{background:var(--clay)}
+.btn{background:var(--oxblood);color:var(--paper);border:0;border-radius:2px;padding:9px 16px;font-weight:500}
+.btn:hover{background:var(--ink)}
+.btn.o{background:var(--ochre);color:var(--ink);border:1px solid var(--ink)}
+.ghost{background:none;border:1px solid var(--ink);border-radius:2px;padding:3px 10px;font-size:14px}
+.ghost:hover{background:var(--ochre)}
+form.inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+input,select{background:#FBF7EE;border:1px solid var(--line);border-radius:2px;padding:9px 12px}
+input[type=text]{flex:1;min-width:160px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:2px;padding:1px 9px;background:var(--ochre);transform:rotate(-2deg)}
+.stamp{width:96px;height:96px;border:3px double var(--oxblood);border-radius:50%;color:var(--oxblood);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font-family:'Fraunces',serif;background:var(--paper)}
+.stamp b{font-size:32px;line-height:1}.stamp span{font-size:11px}
+/* horizon lanes */
+.lane-label{font-size:13px;color:var(--mute);margin:10px 0 4px}
+.lane{position:relative;height:42px;background:var(--card);border:1px solid var(--line)}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:2px;padding:0 9px;display:flex;align-items:center;font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap}
+.blk.structure,.pb.structure{background:var(--olive-d);color:var(--paper)}
+.blk.life,.pb.life{background:var(--ochre);color:var(--ink)}
+.nowline{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--oxblood);z-index:2}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+/* kanban, planner, chat */
+.col h2{display:flex;justify-content:space-between}
+.task{background:#FBF7EE;border:1px solid var(--line);border-radius:2px;padding:10px 12px;margin-bottom:8px}
+.task small{display:block;color:var(--mute)}.task .row{margin-top:6px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{background:var(--card);border:1px solid var(--line);padding:10px;min-height:300px}
+.day.today{border:2px solid var(--oxblood)}
+.day h3{font-size:17px;font-style:italic;margin-bottom:8px}
+.pb{border-radius:2px;padding:6px 8px;font-size:13px;margin-bottom:6px;position:relative}
+.pb small{display:block;opacity:.85}
+.pb button{position:absolute;right:4px;top:2px;background:none;border:0;font-size:16px;opacity:.7}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin-bottom:14px}
+.msg{padding:11px 14px;border-radius:2px;max-width:75%;white-space:pre-line}
+.msg.bot{background:var(--card);border:1px solid var(--ink);align-self:flex-start}
+.msg.me{background:var(--oxblood);color:var(--paper);align-self:flex-end}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+/* ===== 4. DASHBOARD: the magazine front page ===== */
+.intro{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:end;margin-bottom:46px}
+.intro h1{font-size:76px}
+.date{font-family:'Caveat',cursive;font-size:28px;color:var(--clay)}
+.thought{border-left:3px solid var(--ochre);padding-left:16px;font-family:'Fraunces',serif;font-style:italic;font-size:21px;margin-bottom:16px}
+.sec{margin-bottom:50px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ink);margin-bottom:18px;padding-bottom:6px}
+.sec-h h2{margin:0;font-size:32px}.sec-h .hand{font-size:23px;flex:1}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--ink);margin-bottom:20px;background:var(--card)}
+.wd{padding:10px;border-right:1px solid var(--line);min-height:140px}.wd:last-child{border:0}
+.wd.today{background:#EADFCB}
+.wd h3{font-size:17px;font-style:italic}
+.it{font-size:12.5px;padding-left:7px;margin:7px 0;border-left:4px solid}
+.it.structure{border-color:var(--olive)}.it.life{border-color:var(--clay)}
+.motion{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px}
+.feat:first-child{grid-row:span 2}
+.feat .big{font-family:'Fraunces',serif;font-size:68px;font-weight:700;line-height:1;color:var(--oxblood)}
+.feat:nth-child(even){transform:translateY(10px)}
+.look{display:grid;grid-template-columns:1.35fr 1fr;gap:34px}
+.postcard{position:relative;background:#FBF7EE;padding:14px 14px 18px;border:1px solid var(--line);box-shadow:7px 7px 0 var(--line);transform:rotate(-1deg)}
+.postcard svg{display:block;width:100%;height:auto}
+.postcard .stamp{position:absolute;right:-14px;top:-18px}
+.postcard h3{font-size:34px;margin-top:12px;line-height:1.1}
+.scrap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.note{padding:12px 14px;border:1px solid var(--ink);position:relative;font-size:15px}
+.note:nth-child(3n+1){background:#EBD9B0}.note:nth-child(3n+2){background:#E6C9BA}.note:nth-child(3n){background:#D9DCC6}
+.note:nth-child(even){transform:rotate(.7deg)}
+.note .t{display:block;font-family:'Caveat',cursive;font-size:21px;color:var(--oxblood);line-height:1.1}
+.note button{position:absolute;right:6px;top:2px;background:none;border:0;font-size:17px;opacity:.6}
+@media(max-width:900px){.mast,main{padding-left:18px;padding-right:18px}.mast-top{flex-direction:column;align-items:flex-start}.side-foot{text-align:left}h1,.intro h1{font-size:40px}.g2,.g3,.week,.wk,.intro,.motion,.look,.scrap{grid-template-columns:1fr}.feat:first-child{grid-row:auto}.feat:nth-child(even){transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== 5. REFINEMENTS: editorial layer ===== */
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .21 0 0 0 0 .18 0 0 0 0 .16 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lane{overflow:hidden}
+nav{display:flex;flex-wrap:nowrap;align-items:stretch;padding:0;border-bottom:3px double var(--ink)}
+.toc-h{font-family:'Caveat',cursive;font-size:24px;color:var(--oxblood);align-self:center;padding-right:18px;white-space:nowrap}
+nav button{flex:1;text-align:left;padding:10px 14px;border-left:1px solid var(--line);font-style:normal;border-radius:0}
+nav button b{display:block;font-family:'Fraunces',serif;font-size:20px;font-style:italic;font-weight:600}
+nav button small{display:block;font-size:12px;color:var(--mute)}
+nav button:hover b{text-decoration:underline;text-decoration-color:var(--clay);text-underline-offset:4px}
+nav button.on{background:var(--oxblood);color:var(--paper)}nav button.on small{color:#E3CFC4}nav button.on b{font-style:normal}
+.cap{font-size:12px;color:var(--mute);margin:6px 0}
+.margin-note{font-family:'Caveat',cursive;font-size:24px;line-height:1.15;color:var(--oxblood);transform:rotate(-1.5deg);margin:6px 0 12px;max-width:34ch}
+.divider{display:flex;align-items:center;gap:14px;margin:0 0 50px;color:var(--clay);font-size:22px}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--ink)}
+.intro h1{font-size:clamp(56px,7.4vw,108px);line-height:.95;font-style:italic;font-weight:600}
+.sec-h h2{font-size:clamp(34px,4.4vw,60px);font-style:italic;line-height:1}
+.key{font-size:12px;color:var(--mute);margin-bottom:8px;display:flex;gap:18px}
+.it.structure{font-family:'DM Sans',sans-serif;border-left-width:4px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+.it.life{font-family:'Caveat',cursive;font-size:17px;line-height:1.15;border:0;background:#D5A85D55;padding:2px 7px;transform:rotate(-1deg)}
+.pb.structure{border-left:5px solid var(--ink)}.pb.life{border:1.5px dashed var(--ink)}
+.motion{grid-template-columns:repeat(12,1fr);align-items:start}
+.feat:nth-child(1){grid-column:span 7;grid-row:span 3;transform:none;padding:30px}
+.feat:nth-child(1) .big{font-size:132px;font-style:italic}
+.feat:nth-child(n+2){grid-column:span 5;background:none;border:0;border-top:2px solid var(--ink);box-shadow:none;padding:12px 0;transform:none}
+.film{position:relative;margin:0;overflow:hidden}
+.film img,.film svg{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;filter:sepia(.25) contrast(1.06) saturate(.82)}
+.film::after{content:"";position:absolute;inset:0;background-image:var(--grain);mix-blend-mode:multiply;box-shadow:inset 0 0 46px #352D2966;pointer-events:none}
+.look{grid-template-columns:1.8fr 1fr;gap:44px;align-items:start}
+.postcard{isolation:isolate;padding:16px 16px 22px;transform:rotate(-1.2deg)}
+.postcard::before{content:"";position:absolute;inset:0;background:#E6D8BC;border:1px solid var(--line);transform:rotate(2.4deg) translate(6px,4px);z-index:-1}
+.postcard h3{font-size:clamp(38px,4.4vw,64px);font-style:italic;font-weight:600}
+.mini{margin-bottom:22px;background:#FBF7EE;padding:9px 9px 12px;border:1px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+.mini:nth-child(odd){transform:rotate(1.4deg)}.mini:nth-child(even){transform:rotate(-1deg) translateX(-8px)}
+.mini b{display:block;margin-top:8px;font-size:20px}
+.ticket{border:1.5px dashed var(--ink);padding:14px 16px;background:var(--card)}
+.ticket h3{font-size:22px;font-style:italic}
+.scrap{grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
+.note{padding:20px 14px 14px;box-shadow:3px 3px 0 var(--line)}
+.note::before{content:"";position:absolute;top:-10px;left:50%;width:74px;height:20px;background:#D5A85D99;transform:translateX(-50%) rotate(-3deg)}
+.note:nth-child(4n+1){grid-column:span 2;font-size:19px}.note:nth-child(4n+1) .t{font-size:26px}
+.note.remember::before{width:16px;height:16px;border-radius:50%;background:var(--clay);border:1px solid var(--ink);top:-7px}
+.note.book{background-image:repeating-linear-gradient(transparent 0 25px,#788064 25px 26px)!important}
+.note.place{border-style:double;border-width:4px}
+@media(max-width:1100px){.wk,.week{grid-template-columns:repeat(4,1fr)}.scrap{grid-template-columns:repeat(2,1fr)}nav small,.toc-h{display:none}}
+@media(max-width:900px){nav{flex-wrap:wrap}nav button{flex:1 1 45%}.look,.scrap,.motion{grid-template-columns:1fr}.feat:nth-child(n){grid-column:auto;grid-row:auto}.feat:nth-child(1) .big{font-size:84px}.note:nth-child(4n+1){grid-column:auto}.wk,.week{grid-template-columns:1fr}.mini:nth-child(n){transform:none}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-top"><div class="brand"><b>The Good Life</b><i>a little more structure, a lot more life</i></div><div class="side-foot" id="sidefoot"></div></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+/* ===== 1. HELPERS: tiny tools used all over the app ===== */
+const uid = () => Math.random().toString(36).slice(2, 8);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toH = t => { const [h, m] = t.split(':'); return +h + +m / 60; };       // "09:30" -> 9.5
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let TODAY = (new Date().getDay() + 6) % 7;                                   // Monday = 0
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };  // local date (toISOString used UTC and could be a day off in the evening)
+const AREA = { Body:'#B5BC9B', Craft:'#D9A27E', Mind:'#C9A0A0', Adventure:'#D5A85D' };
+
+/* ===== 2. DATA: all your information lives in one object called S ("state") ===== */
+const KEY = 'goodlifeos-v1';
+const B = (day, start, end, title, kind) => ({ id: uid(), day, start, end, title, kind });
+const N = (type, text) => ({ id: uid(), type, text });
+const T = (title, project, status) => ({ id: uid(), title, project, status });
+function sample() {
+  const blocks = [];
+  for (let d = 0; d < 5; d++) {
+    blocks.push(B(d,'09:00','12:00','Deep work','structure'), B(d,'13:00','14:30', d === 2 ? 'Planning review' : 'Admin & email','structure'));
+  }
+  [0,2,4].forEach(d => blocks.push(B(d,'07:00','07:45','Morning run','life')));
+  blocks.push(B(1,'18:30','20:00','Pottery class','life'), B(3,'18:00','20:00','Cook for friends','life'),
+              B(5,'09:00','13:00','Long hike','life'), B(6,'10:00','12:00','Slow market brunch','life'), B(6,'19:00','19:45','Weekly reset','structure'));
+  return {
+    goals: [
+      { id: uid(), title:'Run a half marathon', area:'Body', cur:42, target:100, unit:'km trained' },
+      { id: uid(), title:'Launch my portfolio site', area:'Craft', cur:3, target:8, unit:'pages done' },
+      { id: uid(), title:'Read 20 books this year', area:'Mind', cur:14, target:20, unit:'books' },
+      { id: uid(), title:'Save for Lisbon', area:'Adventure', cur:900, target:2400, unit:'$' }
+    ],
+    tasks: [
+      T('Write About page','Portfolio site','doing'), T('Pick 4 case studies','Portfolio site','todo'), T('Buy a domain name','Portfolio site','todo'),
+      T('Photograph projects','Portfolio site','done'), T('Book a 12 km long run','Half marathon plan','doing'), T('Replace running shoes','Half marathon plan','todo'),
+      T('Reserve the cabin','Solstice cabin','done'), T('Pack the cooler','Solstice cabin','todo')
+    ],
+    blocks,
+    trips: [
+      { id: uid(), title:'Solstice cabin night', place:'A quiet cabin, no wifi', date:addDays(5), status:'Booked', budget:180, saved:180,
+        items:[{t:'Book the cabin',d:true},{t:'Firewood and matches',d:false},{t:'Warm layers',d:false},{t:'Star chart',d:false}] },
+      { id: uid(), title:'Lisbon food week', place:'Lisbon, Portugal', date:addDays(120), status:'Planned', budget:2400, saved:900,
+        items:[{t:'Check passport dates',d:true},{t:'Shortlist 3 neighbourhoods',d:false},{t:'Book flights',d:false}] },
+      { id: uid(), title:'Dolomites hut-to-hut', place:'Italian Alps', date:addDays(210), status:'Dreaming', budget:1800, saved:150,
+        items:[{t:'Read two trail reports',d:false},{t:'Train: 3 long hikes',d:false}] }
+    ],
+    notes: [N('Book','Something long and slow for the cabin night'), N('Place','The tiny bakery two towns over'), N('Place','Pastelaria with the blue tiles, Lisbon'), N('Idea','Develop a roll of film from the solstice'), N('Experience','Sleep outside once before spring'), N('Remember','Passport renewal takes about six weeks')],
+    chat: [{ who:'bot', text:'Hi. I can read your goals, planner and adventures. Try a prompt below, or type "add goal ..." to create something.' }]
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch (e) { S = sample(); }
+S.notes = S.notes || sample().notes;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Browser storage is full, so recent changes are not saved. Remove a photo to free space.'); } };
+
+/* ===== 3. CALCULATIONS ===== */
+function balance() {
+  let st = 0, li = 0;
+  S.blocks.forEach(b => { const h = toH(b.end) - toH(b.start); b.kind === 'life' ? li += h : st += h; });
+  const pct = Math.round(li / ((li + st) || 1) * 100);
+  const note = pct < 30 ? 'Heavy on structure. Protect a life block this week.' : pct > 55 ? 'Lots of life. Make sure the key work still has a home.' : 'A healthy mix of structure and life.';
+  return { st, li, pct, note };
+}
+const gPct = g => Math.min(100, Math.round(g.cur / g.target * 100));
+const nextTrip = () => S.trips.filter(t => t.date >= addDays(0)).sort((a, b) => a.date.localeCompare(b.date))[0];
+const daysTo = d => Math.ceil((new Date(d + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 864e5);
+
+/* ===== 4. VIEWS: each function returns the HTML for one page ===== */
+const THOUGHTS = ['The best plans leave an afternoon unplanned.','Rest is part of the work, not a reward for it.','Put the good thing on the calendar first.','A small adventure still counts as an adventure.','Finish one thing, then go outside.','Write down what you want to remember before the week eats it.'];
+let thoughtN = 0;
+const SCENES = ['<rect width="300" height="180" fill="#D5A85D"/><circle cx="215" cy="62" r="26" fill="#F2EBDD"/><polygon points="0,180 90,70 160,150 210,100 300,180" fill="#788064"/><polygon points="0,180 60,120 130,180" fill="#743D3D"/>',
+ '<rect width="300" height="180" fill="#E6C9BA"/><circle cx="90" cy="80" r="30" fill="#D5A85D"/><rect y="110" width="300" height="70" fill="#788064"/><path d="M0 130 Q40 118 80 130 T160 130 T240 130 T300 130" stroke="#F2EBDD" stroke-width="3" fill="none"/>',
+ '<rect width="300" height="180" fill="#F2EBDD"/><circle cx="70" cy="50" r="18" fill="#B9785D"/><polygon points="0,180 0,110 100,90 200,120 300,100 300,180" fill="#788064"/><polygon points="170,125 210,95 250,125" fill="#743D3D"/><rect x="180" y="125" width="60" height="40" fill="#B9785D"/>'];
+const scene = i => `<svg viewBox="0 0 300 180" role="img" aria-label="Illustration">${SCENES[i % 3]}</svg>`;
+
+const filmFig = t => `<figure class="film">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.title)}">` : scene(S.trips.indexOf(t))}</figure>`;
+const photoCtl = t => `<label class="ghost">${t.photo ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" hidden data-act="trip-photo" data-id="${t.id}"></label>${t.photo ? ` <button class="ghost" data-act="photo-del" data-id="${t.id}">Remove photo</button>` : ''}`;
+function readPhoto(file, cb) {            // shrinks the picture so it fits in browser storage
+  if (!file) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .8)); }; im.src = r.result; };
+  r.readAsDataURL(file);
+}
+function dashboard() {
+  const now = new Date(), hr = now.getHours();
+  const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
+  const bal = balance();
+  const dayBlocks = i => S.blocks.filter(b => b.day === i).sort((a, b) => toH(a.start) - toH(b.start));
+  const lane = k => dayBlocks(TODAY).filter(b => b.kind === k).map(b => {
+    const l = (toH(b.start) - 6) / 16 * 100, w = (toH(b.end) - toH(b.start)) / 16 * 100;
+    return `<div class="blk ${k}" style="left:${l}%;width:${w}%" title="${esc(b.title)} ${b.start}-${b.end}"><span>${esc(b.title)}</span></div>`;
+  }).join('');
+  const nowPct = Math.max(0, Math.min(100, (hr + now.getMinutes() / 60 - 6) / 16 * 100));
+  const week = DAYS.map((d, i) => `<div class="wd ${i === TODAY ? 'today' : ''}"><h3>${d}${i === TODAY ? ' · today' : ''}</h3>${dayBlocks(i).slice(0, 4).map(b => `<div class="it ${b.kind}">${esc(b.title)}<br><span class="muted">${b.start}</span></div>`).join('') || '<p class="muted">An open day</p>'}</div>`).join('');
+  const goalsTop = S.goals.filter(g => gPct(g) < 100).sort((a, b) => gPct(b) - gPct(a)).slice(0, 2);
+  const projs = [...new Set(S.tasks.map(t => t.project))].map(n => { const ts = S.tasks.filter(t => t.project === n); return { n, total: ts.length, done: ts.filter(t => t.status === 'done').length, doing: ts.find(t => t.status === 'doing') }; })
+    .filter(p => p.done < p.total).sort((a, b) => (b.doing ? 1 : 0) - (a.doing ? 1 : 0)).slice(0, 2);
+  const feats = goalsTop.map(g => `<div class="card feat"><span class="pill" style="background:${AREA[g.area] || AREA.Mind}">${esc(g.area)} goal</span><div class="big" style="margin-top:12px">${gPct(g)}%</div><h3 style="font-size:24px;margin:6px 0 10px">${esc(g.title)}</h3><div class="bar"><div style="width:${gPct(g)}%"></div></div><p class="muted" style="margin-top:6px">${g.cur} of ${g.target} ${esc(g.unit)}</p></div>`).join('')
+    + projs.map(p => `<div class="card feat"><span class="pill" style="background:var(--paper)">Project</span><div class="big" style="margin-top:12px">${p.done}/${p.total}</div><h3 style="font-size:24px;margin:6px 0 10px">${esc(p.n)}</h3><p class="muted">${p.doing ? 'Now: ' + esc(p.doing.title) : 'Nothing started yet'}</p></div>`).join('');
+  const trips = S.trips.filter(t => t.date >= addDays(0)).sort((a, b) => a.date.localeCompare(b.date));
+  const t0 = trips[0], p0 = t0 ? Math.min(100, Math.round(t0.saved / (t0.budget || 1) * 100)) : 0;
+  const weekend = dayBlocks(5).concat(dayBlocks(6)).filter(b => b.kind === 'life');
+  const places = S.notes.filter(n => n.type === 'Place');
+  const lifeN = S.blocks.filter(b => b.kind === 'life').length;
+  const weekNote = bal.pct < 30 ? 'Note to self: plenty of desk, not enough daylight.' : bal.pct > 55 ? 'Note to self: a lovely week. Keep the essentials in view.' : `${lifeN} things this week are just for me. Guard them.`;
+  const motionNote = goalsTop[0] ? (gPct(goalsTop[0]) >= 60 ? 'Nearly there. Do not stop now.' : 'Slow progress is still progress.') : 'A blank page is also a beginning.';
+  return `
+  <section class="intro"><div><div class="date">${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    <h1>Make room for a good week.</h1><p class="cap">The ${now.toLocaleDateString(undefined, { month: 'long' })} issue. Responsibilities in ink, pleasures in colour.</p></div>
+    <div><div class="thought">${THOUGHTS[(doy + thoughtN) % THOUGHTS.length]} <button class="ghost" data-act="thought" style="font-style:normal">Another thought</button></div>
+    <form class="inline" data-form="quick" style="margin:0"><input type="text" name="t" placeholder="Jot a task for the Inbox" required><button class="btn">Add task</button></form></div></section>
+
+  <section class="sec"><div class="sec-h"><h2>The week ahead</h2><span class="hand">${bal.pct}% of it is yours</span><button class="ghost" data-act="nav" data-v="planner">Open planner</button></div>
+    <p class="margin-note">${weekNote}</p>
+    <div class="key"><span>Squared and ruled: responsibilities</span><span>Highlighted and handwritten: for me</span></div>
+    <div class="wk">${week}</div>
+    <div class="lane-label">Today, hour by hour: structure above, life below</div>
+    <div style="position:relative"><div class="lane">${lane('structure')}</div><div class="lane" style="margin-top:6px">${lane('life')}</div><div class="nowline" style="left:${nowPct}%"></div></div>
+    <div class="ticks"><span>6am</span><span>10am</span><span>2pm</span><span>6pm</span><span>10pm</span></div></section>
+  <div class="divider">❦</div>
+
+  <section class="sec"><div class="sec-h"><h2>Things in motion</h2><span class="hand">${motionNote}</span><button class="ghost" data-act="nav" data-v="goals">Goals</button><button class="ghost" data-act="nav" data-v="projects">Projects</button></div>
+    <div class="motion">${feats || '<p class="muted">Add a goal or a task to see it here.</p>'}</div></section>
+  <div class="divider">❦</div>
+
+  <section class="sec"><div class="sec-h"><h2>Something to look forward to</h2><span class="hand">the part you will remember</span><button class="ghost" data-act="nav" data-v="adventures">All adventures</button></div>
+    ${t0 ? `<div class="look"><div class="postcard">${filmFig(t0)}<div class="stamp"><b>${daysTo(t0.date)}</b><span>days to go</span></div>
+        <p class="cap">${esc(t0.place || 'Somewhere good')} · ${t0.status} · ${t0.photo ? 'your photograph' : 'add a photograph to fill this frame'}</p>
+        <h3>${esc(t0.title)}</h3><p class="margin-note">${daysTo(t0.date)} sleeps to go. Pack lightly.</p>
+        <div class="row"><span class="muted">Saved $${t0.saved} of $${t0.budget}</span><span>${photoCtl(t0)} <button class="ghost" data-act="trip-save" data-id="${t0.id}">+ $50</button></span></div><div class="bar" style="margin-top:6px"><div style="width:${p0}%"></div></div></div>
+      <div>${trips.slice(1, 3).map(t => `<div class="mini">${filmFig(t)}<b class="serif">${esc(t.title)}</b><span class="muted">${esc(t.place || 'Somewhere good')}, in ${daysTo(t.date)} days</span></div>`).join('')}
+        <div class="ticket"><h3>This weekend</h3>${weekend.map(b => `<div class="it life">${esc(b.title)} <span class="muted">${DAYS[b.day]} ${b.start}</span></div>`).join('') || '<p class="muted">Wide open. Plan something good.</p>'}
+          <h3 style="margin-top:14px">Places to explore</h3>${places.map(n => `<p class="hand" style="font-size:22px">${esc(n.text)}</p>`).join('') || '<p class="muted">Pin a place below.</p>'}</div></div></div>`
+      : '<p class="muted">No adventure on the calendar. Add one on the Adventures page.</p>'}</section>
+  <div class="divider">❦</div>
+
+  <section class="sec"><div class="sec-h"><h2>Worth keeping</h2><span class="hand">pinned, taped, not forgotten</span></div>
+    <form class="inline" data-form="note"><select name="type">${['Idea','Place','Book','Experience','Remember'].map(x => `<option>${x}</option>`).join('')}</select><input type="text" name="text" placeholder="Pin something to the board" required><button class="btn o">Pin it</button></form>
+    <div class="scrap">${S.notes.map(n => `<div class="note ${esc(n.type.toLowerCase())}"><span class="t">${esc(n.type)}</span>${esc(n.text)}<button data-act="note-del" data-id="${n.id}" aria-label="Remove note">×</button></div>`).join('') || '<p class="muted">Nothing pinned yet.</p>'}</div></section>`;
+}
+
+function goals() {
+  return `<h1>Goals</h1><p class="sub">Small, visible progress on the things you want more of.</p>
+  <form class="inline" data-form="goal"><input type="text" name="title" placeholder="New goal" required>
+    <select name="area">${Object.keys(AREA).map(a => `<option>${a}</option>`).join('')}</select>
+    <input type="number" name="target" min="1" value="10" style="width:90px"><input type="text" name="unit" value="steps" style="max-width:110px">
+    <button class="btn o">Add goal</button></form>
+  <div class="g3">${S.goals.map(g => `<div class="card goal" style="border-top:6px solid ${AREA[g.area] || AREA.Mind}">
+    <div class="row"><span class="pill" style="background:${AREA[g.area] || AREA.Mind}">${esc(g.area)}</span><button class="ghost" data-act="goal-del" data-id="${g.id}" aria-label="Delete goal">×</button></div>
+    <b class="${gPct(g) >= 100 ? 'done' : ''}" style="font-size:19px">${esc(g.title)}</b>
+    <div class="bar"><div style="width:${gPct(g)}%"></div></div>
+    <div class="row"><span class="muted">${g.cur} / ${g.target} ${esc(g.unit)}</span>
+      <span><button class="ghost" data-act="goal-dn" data-id="${g.id}">−</button> <button class="ghost" data-act="goal-up" data-id="${g.id}">+</button></span></div>
+    ${gPct(g) >= 100 ? '<span class="pill">Done. Celebrate it.</span>' : ''}</div>`).join('')}</div>`;
+}
+
+function projects() {
+  const cols = [['todo','To do'],['doing','In progress'],['done','Done']];
+  return `<h1>Projects</h1><p class="sub">Move tasks forward with the arrows. Keep the middle column short.</p>
+  <form class="inline" data-form="task"><input type="text" name="title" placeholder="New task" required><input type="text" name="project" placeholder="Project" value="Inbox" style="max-width:180px"><button class="btn o">Add task</button></form>
+  <div class="g3">${cols.map(([k, name]) => { const ts = S.tasks.filter(t => t.status === k);
+    return `<div class="col card"><h2>${name} <span class="muted">${ts.length}</span></h2>${ts.map(t => `<div class="task"><span class="${k === 'done' ? 'done' : ''}">${esc(t.title)}</span><small>${esc(t.project)}</small>
+      <div class="row"><span>${k !== 'todo' ? `<button class="ghost" data-act="t-back" data-id="${t.id}" aria-label="Move back">←</button>` : ''} ${k !== 'done' ? `<button class="ghost" data-act="t-fwd" data-id="${t.id}" aria-label="Move forward">→</button>` : ''}</span>
+      <button class="ghost" data-act="t-del" data-id="${t.id}" aria-label="Delete task">×</button></div></div>`).join('') || '<p class="muted">Nothing here.</p>'}</div>`; }).join('')}</div>`;
+}
+
+function planner() {
+  const bal = balance();
+  return `<h1>Weekly planner</h1><p class="sub">${bal.pct}% of your planned hours are life. ${bal.note}</p>
+  <form class="inline" data-form="block"><input type="text" name="title" placeholder="Block title" required>
+    <select name="day">${DAYS.map((d, i) => `<option value="${i}" ${i === TODAY ? 'selected' : ''}>${d}</option>`).join('')}</select>
+    <input type="time" name="start" value="17:00" required><input type="time" name="end" value="18:00" required>
+    <select name="kind"><option value="structure">Structure</option><option value="life">Life</option></select><button class="btn o">Add block</button></form>
+  <div class="week">${DAYS.map((d, i) => `<div class="day ${i === TODAY ? 'today' : ''}"><h3>${d}${i === TODAY ? ' (today)' : ''}</h3>
+    ${S.blocks.filter(b => b.day === i).sort((a, b) => toH(a.start) - toH(b.start)).map(b => `<div class="pb ${b.kind}">${esc(b.title)}<small>${b.start}–${b.end}</small><button data-act="b-del" data-id="${b.id}" aria-label="Delete block">×</button></div>`).join('')}</div>`).join('')}</div>`;
+}
+
+function adventures() {
+  return `<h1>Adventures</h1><p class="sub">Dream it, date it, fund it, pack it.</p>
+  <form class="inline" data-form="trip"><input type="text" name="title" placeholder="Adventure name" required><input type="text" name="place" placeholder="Where" style="max-width:180px">
+    <input type="date" name="date" value="${addDays(60)}" required><input type="number" name="budget" min="0" value="500" style="width:100px"><button class="btn o">Add adventure</button></form>
+  <div class="g3">${S.trips.map(t => { const p = Math.min(100, Math.round(t.saved / (t.budget || 1) * 100));
+    return `<div class="card trip"><div class="row"><select data-act="t-status" data-id="${t.id}">${['Dreaming','Planned','Booked'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="ghost" data-act="trip-del" data-id="${t.id}" aria-label="Delete adventure">×</button></div>
+    ${filmFig(t)}<div>${photoCtl(t)}</div><b class="serif" style="font-size:26px;line-height:1.1">${esc(t.title)}</b><span class="muted">${esc(t.place || 'Somewhere good')} · ${daysTo(t.date)} days away</span>
+    <div><div class="row"><span class="muted">Saved $${t.saved} of $${t.budget}</span><button class="ghost" data-act="trip-save" data-id="${t.id}">+ $50</button></div><div class="bar"><div style="width:${p}%"></div></div></div>
+    <div>${t.items.map((it, i) => `<label class="check"><input type="checkbox" data-act="trip-item" data-id="${t.id}" data-i="${i}" ${it.d ? 'checked' : ''}><span class="${it.d ? 'done' : ''}">${esc(it.t)}</span></label>`).join('')}</div>
+    <form class="inline" data-form="item" data-id="${t.id}" style="margin:0"><input type="text" name="t" placeholder="Add checklist item" required></form></div>`; }).join('')}</div>`;
+}
+
+function assistant() {
+  const chips = ['What is on today?','How balanced is my week?','Protect a life block','Give me an adventure idea','How are my goals?'];
+  return `<h1>Life assistant</h1><p class="sub">Reads your goals, planner and adventures. It follows simple rules today and can be upgraded to a real AI later.</p>
+  <div class="chips">${chips.map(c => `<button class="ghost" data-act="chip" data-q="${c}">${c}</button>`).join('')}</div>
+  <div class="chat" id="chat">${S.chat.map(m => `<div class="msg ${m.who}">${esc(m.text)}</div>`).join('')}</div>
+  <form class="inline" data-form="chat"><input type="text" name="q" id="q" placeholder='Ask something, or type "add goal learn to surf"' required autocomplete="off"><button class="btn o">Send</button></form>`;
+}
+
+/* ===== 5. THE ASSISTANT'S "BRAIN": plain if-statements, easy to read and extend ===== */
+const IDEAS = ['Catch a sunrise with a thermos and no phone.','Plan a one-night bikepacking loop.','Take a train to the last stop on the line and walk around.','Cook a different country every Sunday for a month, then book that trip.','Walk a neighbourhood you have never visited with a paper map.'];
+function bot(q) {
+  const t = q.toLowerCase().trim(); let m;
+  if (m = q.match(/^add goal[: ]+(.+)/i)) { S.goals.push({ id: uid(), title: m[1], area: 'Mind', cur: 0, target: 10, unit: 'steps' }); return `Added the goal "${m[1]}" with a target of 10 steps. Edit it on the Goals page.`; }
+  if (m = q.match(/^add task[: ]+(.+)/i)) { S.tasks.push(T(m[1], 'Inbox', 'todo')); return `Added "${m[1]}" to your Inbox project.`; }
+  if (m = q.match(/^add adventure[: ]+(.+)/i)) { S.trips.push({ id: uid(), title: m[1], place: '', date: addDays(60), status: 'Dreaming', budget: 500, saved: 0, items: [] }); return `Added "${m[1]}" as a dream 60 days out. Fill in details on Adventures.`; }
+  if (/protect|free time|breathing/.test(t)) {
+    const lifeH = DAYS.map((_, d) => S.blocks.filter(b => b.day === d && b.kind === 'life').reduce((s, b) => s + toH(b.end) - toH(b.start), 0));
+    const d = lifeH.indexOf(Math.min(...lifeH));
+    S.blocks.push(B(d, '17:30', '19:00', 'Unplanned wander', 'life'));
+    return `${DAYS[d]} had the least life in it (${lifeH[d].toFixed(1)}h), so I added "Unplanned wander" from 17:30 to 19:00. Rename or move it in the planner.`;
+  }
+  if (/today|schedule|agenda/.test(t)) {
+    const tb = S.blocks.filter(b => b.day === TODAY).sort((a, b) => toH(a.start) - toH(b.start));
+    return tb.length ? 'Today:\n' + tb.map(b => `${b.start}–${b.end}  ${b.title} (${b.kind})`).join('\n') : 'Nothing planned today. Want me to protect a life block?';
+  }
+  if (/balance|this week|week/.test(t)) { const b = balance(); return `${b.li.toFixed(1)}h life vs ${b.st.toFixed(1)}h structure, which is ${b.pct}% life. ${b.note}`; }
+  if (/adventure|trip|idea|inspire/.test(t)) { const nt = nextTrip(); return IDEAS[Math.floor(Math.random() * IDEAS.length)] + (nt ? `\nYour next planned one is "${nt.title}" in ${daysTo(nt.date)} days.` : ''); }
+  if (/goal|progress/.test(t)) return S.goals.map(g => `${g.title}: ${gPct(g)}%`).join('\n');
+  return 'I can help with: today\'s schedule, week balance, protecting a life block, adventure ideas, and goal progress. You can also type "add goal ...", "add task ..." or "add adventure ...".';
+}
+
+/* ===== 6. APP SHELL: navigation and re-drawing ===== */
+const VIEWS = { dashboard:['Home',dashboard], goals:['Goals',goals], projects:['Projects',projects], planner:['Weekly planner',planner], adventures:['Adventures',adventures], assistant:['Assistant',assistant] };
+let view = (location.hash || '#dashboard').slice(1); if (!VIEWS[view]) view = 'dashboard';
+function render() {
+  TODAY = (new Date().getDay() + 6) % 7;   // re-check each draw so an open tab survives midnight
+  $nav.innerHTML = '<span class="toc-h">In this issue</span>' + Object.entries(VIEWS).map(([k, v]) => `<button data-act="nav" data-v="${k}" class="${k === view ? 'on' : ''}"><b>${v[0]}</b><small>${NAVCAP[k]}</small></button>`).join('');
+  $main.innerHTML = VIEWS[view][1]();
+  const b = balance(); $foot.innerHTML = `${b.pct}% life this week<div class="bar" style="margin-top:4px"><div style="width:${b.pct}%;background:var(--clay)"></div></div>`;
+  const c = document.getElementById('chat'); if (c) { c.scrollTop = c.scrollHeight; document.getElementById('q').focus(); }
+  save();
+}
+const NAVCAP = { dashboard:'the front page', goals:'what we are working toward', projects:'work in progress', planner:'the week, laid out', adventures:'the good part', assistant:'ask and arrange' };
+const $nav = document.getElementById('nav'), $main = document.getElementById('main'), $foot = document.getElementById('sidefoot');
+const find = (arr, id) => arr.find(x => x.id === id);
+
+/* ===== 7. EVENTS: one listener for clicks, one for form submits ===== */
+function ask(q) { S.chat.push({ who:'me', text:q }, { who:'bot', text:bot(q) }); render(); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'file') return;
+  const { act, id, v, q } = el.dataset;
+  if (act === 'nav') { view = v; location.hash = v; }
+  if (act === 'goal-up' || act === 'goal-dn') { const g = find(S.goals, id), s = Math.max(1, Math.round(g.target / 10)); g.cur = Math.max(0, Math.min(g.target, g.cur + (act === 'goal-up' ? s : -s))); }
+  if (act === 'goal-del') S.goals = S.goals.filter(g => g.id !== id);
+  if (act === 't-fwd' || act === 't-back') { const t = find(S.tasks, id), o = ['todo','doing','done']; t.status = o[o.indexOf(t.status) + (act === 't-fwd' ? 1 : -1)]; }
+  if (act === 't-del') S.tasks = S.tasks.filter(t => t.id !== id);
+  if (act === 'b-del') S.blocks = S.blocks.filter(b => b.id !== id);
+  if (act === 'trip-save') { const t = find(S.trips, id); t.saved = Math.min(t.budget, t.saved + 50); }
+  if (act === 'trip-del') S.trips = S.trips.filter(t => t.id !== id);
+  if (act === 'chip') return ask(q);
+  if (act === 'note-del') S.notes = S.notes.filter(n => n.id !== id);
+  if (act === 'thought') thoughtN++;
+  if (act === 'photo-del') delete find(S.trips, id).photo;
+  render();
+});
+document.addEventListener('change', e => {
+  const el = e.target, { act, id, i } = el.dataset;
+  if (act === 'trip-photo') return readPhoto(el.files[0], url => { find(S.trips, id).photo = url; render(); });
+  if (act === 't-status') find(S.trips, id).status = el.value;
+  if (act === 'trip-item') find(S.trips, id).items[+i].d = el.checked;
+  if (act) render();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)), k = f.dataset.form;
+  if (k === 'quick') S.tasks.push(T(d.t, 'Inbox', 'todo'));
+  if (k === 'goal') S.goals.push({ id: uid(), title: d.title, area: d.area, cur: 0, target: Math.max(1, +d.target), unit: d.unit });
+  if (k === 'task') S.tasks.push(T(d.title, d.project || 'Inbox', 'todo'));
+  if (k === 'block') { if (toH(d.end) <= toH(d.start)) return alert('End time must be after the start time.'); S.blocks.push(B(+d.day, d.start, d.end, d.title, d.kind)); }
+  if (k === 'trip') S.trips.push({ id: uid(), title: d.title, place: d.place, date: d.date, status: 'Dreaming', budget: +d.budget, saved: 0, items: [] });
+  if (k === 'item') find(S.trips, f.dataset.id).items.push({ t: d.t, d: false });
+  if (k === 'note') S.notes.push(N(d.type, d.text));
+  if (k === 'chat') return ask(d.q);
+  render();
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS[h]) { view = h; render(); } });
+render();
+</script>
+</body>
+</html>
